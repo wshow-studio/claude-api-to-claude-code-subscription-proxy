@@ -1,0 +1,8 @@
+{
+  "port": 3456,
+  "log_enabled": false,
+  "log_level": "info",
+  "third_party_url": "",
+  "auth_token": "",
+  "proxy_host": "127.0.0.1"
+}

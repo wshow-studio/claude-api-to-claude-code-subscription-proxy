@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anthropic API to Claude Code Subscription - Settings</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Anthropic API to Claude Code Subscription</h1>
+      <p class="subtitle">Configure your third-party Claude Code subscription</p>
+    </header>
+
+    <div id="status" class="status-indicator"></div>
+
+    <form id="settingsForm">
+      <div class="form-group">
+        <label for="thirdPartyUrl">Third-Party URL</label>
+        <input
+          type="url"
+          id="thirdPartyUrl"
+          name="third_party_url"
+          placeholder=""
+          required
+        />
+        <small>The API endpoint of your third-party Claude Code service</small>
+      </div>
+
+      <div class="form-group">
+        <label for="authToken">Auth Token / API Key</label>
+        <input
+          type="text"
+          id="authToken"
+          name="auth_token"
+          placeholder="Your API key"
+          required
+        />
+        <small>Your authentication token for the third-party service</small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="port">Port</label>
+          <input
+            type="number"
+            id="port"
+            name="port"
+            min="1024"
+            max="65535"
+            value="3456"
+            required
+          />
+          <small>Local proxy port</small>
+        </div>
+
+        <div class="form-group">
+          <label for="proxyHost">Host</label>
+          <input
+            type="text"
+            id="proxyHost"
+            name="proxy_host"
+            value="127.0.0.1"
+            required
+          />
+          <small>Local bind address</small>
+        </div>
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="logEnabled" name="log_enabled" />
+          <span>Enable File Logging</span>
+        </label>
+        <small>Log requests and responses to ~/.claude-code-subscription/logs/</small>
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="consoleLogEnabled" name="console_log_enabled" />
+          <span>Enable Console Logging</span>
+        </label>
+        <small>Show request/response logs in terminal console</small>
+      </div>
+
+      <div class="form-group" id="logLevelGroup" style="display: none;">
+        <label for="logLevel">Log Level</label>
+        <select id="logLevel" name="log_level">
+          <option value="error">Error</option>
+          <option value="warn">Warning</option>
+          <option value="info" selected>Info</option>
+          <option value="debug">Debug</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="logRotationGroup" style="display: none;">
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="logRotationEnabled" name="log_rotation_enabled" checked />
+            <span>Enable Log Rotation</span>
+          </label>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="logRotationType">Rotation Type</label>
+            <select id="logRotationType" name="log_rotation_type">
+              <option value="daily" selected>Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="logMaxSize">Max File Size</label>
+            <select id="logMaxSize" name="log_max_size">
+              <option value="5M">5 MB</option>
+              <option value="10M" selected>10 MB</option>
+              <option value="20M">20 MB</option>
+              <option value="50M">50 MB</option>
+              <option value="100M">100 MB</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="logMaxFiles">Max Log Files to Keep</label>
+          <input type="number" id="logMaxFiles" name="log_max_files" value="7" min="1" max="30" />
+          <small>Number of log files to retain before deletion</small>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button type="submit" class="btn btn-primary">Save Configuration</button>
+        <button type="button" id="testConnection" class="btn btn-secondary">Test Connection</button>
+      </div>
+    </form>
+
+    <div id="result" class="result-message"></div>
+
+    <section class="server-status">
+      <h2>Server Status</h2>
+      <div id="serverStatus" class="status-panel">
+        <p>Checking server status...</p>
+      </div>
+    </section>
+
+    <section class="logs-section" id="logsSection">
+      <h2>Logs</h2>
+      <div id="logsControls" style="display: none; margin-top: 16px;">
+        <div class="log-header">
+          <h3>Log Controls</h3>
+          <div class="realtime-toggle">
+            <label class="toggle-label">
+              <input type="checkbox" id="realtimeLogs" checked />
+              <span>Real-time Updates</span>
+            </label>
+            <button id="pauseLogs" class="btn-small">Pause</button>
+          </div>
+        </div>
+        <div class="log-selector">
+          <label for="logFileSelect">Select Log File:</label>
+          <select id="logFileSelect" class="log-select">
+            <option value="">All Files (Latest)</option>
+          </select>
+          <button id="refreshLogs" class="btn-small">Refresh</button>
+        </div>
+        <div class="log-display">
+          <div class="log-stats" id="logStats"></div>
+          <div class="log-content" id="logContent"></div>
+        </div>
+        <div class="log-actions" id="logsActions">
+          <button id="deleteSelectedLog" class="btn btn-danger">Delete Selected</button>
+          <button id="deleteLogs" class="btn btn-danger">Delete All Logs</button>
+          <button id="downloadLog" class="btn btn-secondary">Download Current</button>
+        </div>
+        <div class="log-cleanup">
+          <label for="deleteBeforeDate">Delete logs before:</label>
+          <input type="date" id="deleteBeforeDate" />
+          <button id="deleteBeforeDateBtn" class="btn btn-danger btn-small">Delete</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
