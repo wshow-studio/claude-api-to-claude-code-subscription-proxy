@@ -362,7 +362,8 @@ export class ProxyServer {
       }
     });
 
-    this.app.all('/messages', async (req: Request, res: Response) => {
+    // Handle both /messages and /v1/messages endpoints
+    this.app.all(['/messages', '/v1/messages'], async (req: Request, res: Response) => {
       try {
         const requestData = {
           method: req.method,
